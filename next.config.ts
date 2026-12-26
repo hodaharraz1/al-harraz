@@ -54,6 +54,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
     formats: ['image/avif', 'image/webp'],
+    // The home hero photo is served from Unsplash and optimised by
+    // next/image (so the browser only ever loads it from our own origin).
+    remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com', pathname: '/photo-*' }],
   },
   async redirects() {
     return [
