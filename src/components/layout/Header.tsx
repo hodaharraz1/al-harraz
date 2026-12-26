@@ -20,6 +20,7 @@ function buildNavItems(locale: Locale, dict: Dictionary): NavItem[] {
     { href: `${p}/practice-areas`, label: dict.nav.expertise },
     { href: `${p}/industries`, label: dict.nav.industries },
     { href: `${p}/insights`, label: dict.nav.insights },
+    { href: `${p}/packages`, label: dict.nav.packages },
     { href: `${p}/contact`, label: dict.nav.contact },
   ]
 }

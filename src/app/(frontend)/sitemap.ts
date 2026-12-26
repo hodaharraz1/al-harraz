@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { locales } from '@/lib/i18n'
 import { siteConfig } from '@/lib/site-config'
 import { getPayloadClient } from '@/lib/payload'
+import { PACKAGES } from '@/data/packages'
 
 const STATIC_PATHS = [
   '',
@@ -11,6 +12,7 @@ const STATIC_PATHS = [
   '/practice-areas',
   '/industries',
   '/insights',
+  '/packages',
   '/contact',
   '/consultation',
   '/privacy-policy',
@@ -32,6 +34,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...industries.docs.map((doc) => `/industries/${doc['slug']}`),
     ...lawyers.docs.map((doc) => `/team/${doc['slug']}`),
     ...articles.docs.map((doc) => `/insights/${doc['slug']}`),
+    // Legal packages are static data, not CMS content — every package page
+    // is generated from src/data/packages.ts.
+    ...PACKAGES.map((pkg) => `/packages/${pkg.slug}`),
   ]
 
   const allPaths = [...STATIC_PATHS, ...dynamicPaths]
