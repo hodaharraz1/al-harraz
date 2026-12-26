@@ -11,7 +11,7 @@ export const packageCopy = {
   ar: {
     navLabel: 'الباقات',
     indexTitle: 'الباقات القانونية',
-    heroTitle: 'نماذج وعقود قانونية جاهزة من مكتب آل حراز',
+    heroTitle: 'باقات عقود ونماذج قانونية جاهزة لكل نشاط من مكتب آل حراز',
     heroBody:
       'باقات جاهزة للتحميل، مُعدّة على القوانين المصرية السارية، وتُشترى كل باقة على حدة عبر واتساب. اختر القطاع من الشريط أدناه للوصول إلى باقاتك.',
     docsNote: '',
@@ -51,7 +51,7 @@ export const packageCopy = {
   en: {
     navLabel: 'Packages',
     indexTitle: 'Legal Packages',
-    heroTitle: 'Ready-made legal forms and contracts from Al Harraz',
+    heroTitle: 'Ready-made legal contract and form packages for every business, from Al Harraz',
     heroBody:
       'Downloadable packages prepared under the laws currently in force in Egypt. Each package is bought on its own, over WhatsApp. Pick a sector below to see its packages.',
     docsNote: 'The documents themselves are in Arabic.',
