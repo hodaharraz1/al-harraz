@@ -55,6 +55,25 @@ const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
+  async redirects() {
+    return [
+      // The startup package was renamed when the catalogue was expanded:
+      // `startup-essentials` no longer exists, the startups package is
+      // `startup-complete`. Permanent (308) so search engines and old links
+      // carry over. One entry per locale — the app has no locale-agnostic
+      // route to redirect from.
+      {
+        source: '/ar/packages/startup-essentials',
+        destination: '/ar/packages/startup-complete',
+        permanent: true,
+      },
+      {
+        source: '/en/packages/startup-essentials',
+        destination: '/en/packages/startup-complete',
+        permanent: true,
+      },
+    ]
+  },
   async headers() {
     return [
       {
