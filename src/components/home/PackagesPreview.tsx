@@ -51,9 +51,13 @@ export function PackagesPreview({ locale }: { locale: Locale }) {
           <p className="mt-3 text-navy-900/80">{t.body}</p>
           {isLaunchActive() ? <p className="mt-2 text-sm font-semibold text-bronze-600">{t.launch}</p> : null}
         </div>
-        <LinkButton href={`/${locale}/packages`} variant="primary" className="hidden shrink-0 sm:inline-flex">
-          {t.all(PACKAGES.length)} <span aria-hidden="true">{t.arrow}</span>
-        </LinkButton>
+        {/* The wrapper, not the button, hides on phones: the button's own
+            inline-flex can outrank `hidden` in Tailwind v4's output order. */}
+        <div className="hidden shrink-0 sm:block">
+          <LinkButton href={`/${locale}/packages`} variant="primary">
+            {t.all(PACKAGES.length)} <span aria-hidden="true">{t.arrow}</span>
+          </LinkButton>
+        </div>
       </div>
 
       <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -64,9 +68,11 @@ export function PackagesPreview({ locale }: { locale: Locale }) {
 
       {/* On phones the button sits under the cards, full width, so it is the
           next thing the thumb reaches after scrolling past them. */}
-      <LinkButton href={`/${locale}/packages`} variant="primary" className="mt-8 w-full sm:hidden">
-        {t.all(PACKAGES.length)} <span aria-hidden="true">{t.arrow}</span>
-      </LinkButton>
+      <div className="mt-8 sm:hidden">
+        <LinkButton href={`/${locale}/packages`} variant="primary" className="w-full">
+          {t.all(PACKAGES.length)} <span aria-hidden="true">{t.arrow}</span>
+        </LinkButton>
+      </div>
     </div>
   )
 }
