@@ -6,6 +6,7 @@ import { organizationSchema, websiteSchema } from '@/lib/structured-data'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { Section } from '@/components/ui/Section'
 import { Hero } from '@/components/home/Hero'
+import { PackagesPreview } from '@/components/home/PackagesPreview'
 import { CivilFocus } from '@/components/home/CivilFocus'
 import { HelpSplit } from '@/components/home/HelpSplit'
 import { PracticeAreasGrid } from '@/components/home/PracticeAreasGrid'
@@ -62,6 +63,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <JsonLd data={websiteSchema()} />
 
       <Hero locale={locale} dict={dict} />
+
+      <Section tone="light" id="packages">
+        <PackagesPreview locale={locale} />
+      </Section>
 
       <Section tone="neutral">
         <CivilFocus locale={locale} />

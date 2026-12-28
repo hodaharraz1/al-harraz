@@ -67,19 +67,29 @@ export function Header({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </LinkButton>
         </div>
 
-        <button
-          ref={menuToggleRef}
-          type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-navy-900/20 lg:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={
-            open ? (locale === 'ar' ? 'إغلاق القائمة' : 'Close menu') : locale === 'ar' ? 'فتح القائمة' : 'Open menu'
-          }
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span aria-hidden="true">{open ? '✕' : '☰'}</span>
-        </button>
+        {/* Phones: the packages link sits beside the menu toggle, so it is
+            visible without opening the menu. */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <Link
+            href={`/${locale}/packages`}
+            className="inline-flex min-h-11 items-center rounded-full bg-navy-950 px-4 text-[13px] font-semibold text-white hover:bg-navy-800"
+          >
+            {dict.nav.packages}
+          </Link>
+          <button
+            ref={menuToggleRef}
+            type="button"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-navy-900/20 lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={
+              open ? (locale === 'ar' ? 'إغلاق القائمة' : 'Close menu') : locale === 'ar' ? 'فتح القائمة' : 'Open menu'
+            }
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span aria-hidden="true">{open ? '✕' : '☰'}</span>
+          </button>
+        </div>
       </div>
 
       {open ? (
