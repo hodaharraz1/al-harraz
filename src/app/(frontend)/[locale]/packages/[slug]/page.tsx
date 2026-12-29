@@ -49,7 +49,7 @@ function productSchema(pkg: LegalPackage, locale: Locale, url: string) {
     description: pkg.tagline,
     category: pkg.sectorLabel,
     brand: {
-      '@type': 'Organization',
+      '@type': 'Brand',
       name: locale === 'ar' ? siteConfig.legalNameAr : siteConfig.legalNameEn,
     },
     offers: {
