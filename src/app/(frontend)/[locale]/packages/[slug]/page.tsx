@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { isLocale, type Locale } from '@/lib/i18n'
+import { isLocale } from '@/lib/i18n'
 import { buildMetadata } from '@/lib/seo'
 import { breadcrumbSchema } from '@/lib/structured-data'
-import { siteConfig } from '@/lib/site-config'
+import { packageProductSchema } from '@/lib/package-schema'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { Section } from '@/components/ui/Section'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
@@ -17,7 +17,6 @@ import {
   currentPriceEGP,
   getPackage,
   whatsappOrderUrl,
-  type LegalPackage,
 } from '@/data/packages'
 import { formatPriceEGP, whatsappNotifyUrl } from '@/lib/packages-whatsapp'
 import { packageCopy } from '@/components/packages/copy'
@@ -38,28 +37,6 @@ function truncate(text: string, max: number) {
   const cut = text.slice(0, max)
   const lastSpace = cut.lastIndexOf(' ')
   return `${cut.slice(0, lastSpace > 0 ? lastSpace : max).trim()}…`
-}
-
-/** Product structured data for a package that can actually be bought. */
-function productSchema(pkg: LegalPackage, locale: Locale, url: string) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: pkg.title,
-    description: pkg.tagline,
-    category: pkg.sectorLabel,
-    brand: {
-      '@type': 'Brand',
-      name: locale === 'ar' ? siteConfig.legalNameAr : siteConfig.legalNameEn,
-    },
-    offers: {
-      '@type': 'Offer',
-      price: currentPriceEGP(pkg),
-      priceCurrency: 'EGP',
-      availability: 'https://schema.org/InStock',
-      url,
-    },
-  }
 }
 
 export async function generateMetadata({
@@ -98,6 +75,8 @@ export default async function PackageDetailPage({
   const basePrice = current !== pkg.priceEGP ? formatPriceEGP(pkg.priceEGP) : null
   const orderHref = available ? whatsappOrderUrl(pkg) : whatsappNotifyUrl(pkg)
 
+  const product = packageProductSchema(pkg, locale)
+
   const breadcrumbs = [
     { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `/${locale}` },
     { name: t.indexTitle, url: `/${locale}/packages` },
@@ -107,9 +86,7 @@ export default async function PackageDetailPage({
   return (
     <>
       <JsonLd data={breadcrumbSchema(breadcrumbs)} />
-      {available && pkg.priceEGP !== null ? (
-        <JsonLd data={productSchema(view, locale, `${siteConfig.siteUrl}/${locale}/packages/${pkg.slug}`)} />
-      ) : null}
+      {product ? <JsonLd data={product} /> : null}
 
       <Section tone="light" reveal={false}>
         <Breadcrumbs items={breadcrumbs} />
