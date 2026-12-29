@@ -1,7 +1,7 @@
 import type { Locale } from '@/lib/i18n'
 import { siteConfig } from '@/lib/site-config'
 import { LAUNCH_ENDS_AT, currentPriceEGP, type LegalPackage } from '@/data/packages'
-import { localizePackage } from '@/components/packages/localize'
+import { localizePackage, localizeSectorLabel } from '@/components/packages/localize'
 import { PACKAGE_COVER_RATIOS, packageCoverPath } from '@/lib/package-covers'
 
 /**
@@ -23,7 +23,9 @@ export function packageProductSchema(pkg: LegalPackage, locale: Locale, now: Dat
     name: view.title,
     description: view.tagline,
     image: PACKAGE_COVER_RATIOS.map((ratio) => `${siteConfig.siteUrl}${packageCoverPath(pkg.slug, locale, ratio)}`),
-    category: view.sectorLabel,
+    // English on both locales: Google's Rich Results Test rejects an
+    // Arabic-script category with "Invalid value in field category".
+    category: localizeSectorLabel(pkg.sector, pkg.sectorLabel, 'en'),
     brand: {
       '@type': 'Brand',
       name: locale === 'ar' ? siteConfig.legalNameAr : siteConfig.legalNameEn,

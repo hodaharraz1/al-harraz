@@ -19,7 +19,8 @@ describe('packageProductSchema', () => {
     expect(schema['@type']).toBe('Product')
     expect(schema.name).toBe(view.title)
     expect(schema.description).toBe(view.tagline)
-    expect(schema.category).toBe(view.sectorLabel)
+    // Google rejects an Arabic-script category.
+    expect(schema.category).toMatch(/^[\p{Script=Latin}&\- ]+$/u)
     expect(schema.brand['@type']).toBe('Brand')
     expect(schema.image).toHaveLength(PACKAGE_COVER_RATIOS.length)
     expect(schema.offers).toMatchObject({
