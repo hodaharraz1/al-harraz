@@ -138,6 +138,16 @@ test.describe('SEO infrastructure', () => {
     }
   })
 
+  test('a package page shows its cover and the refund policy it declares', async ({ page }) => {
+    for (const [locale, heading] of [['ar', 'سياسة الاسترداد'], ['en', 'Refund policy']]) {
+      await page.goto(`/${locale}/packages/corporate-governance`)
+      const cover = page.locator('aside img')
+      await expect(cover).toBeVisible()
+      await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+      await expect(page.getByRole('heading', { name: heading })).toBeVisible()
+    }
+  })
+
   test('the admin panel is not indexed', async ({ request }) => {
     const response = await request.get('/admin')
     expect(response.headers()['x-robots-tag']).toContain('noindex')

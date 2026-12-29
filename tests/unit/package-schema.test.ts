@@ -29,6 +29,7 @@ describe('packageProductSchema', () => {
       priceCurrency: 'EGP',
       availability: 'https://schema.org/InStock',
       url: `${siteConfig.siteUrl}/${locale}/packages/${pkg.slug}`,
+      hasMerchantReturnPolicy: { applicableCountry: 'EG' },
     })
     expect(schema.offers.price).toBeGreaterThan(0)
   })
@@ -51,10 +52,10 @@ describe('packageProductSchema', () => {
     expect(packageProductSchema({ ...pkg!, priceEGP: null, launchPriceEGP: null }, 'ar')).toBeNull()
   })
 
-  it('never claims ratings, reviews, shipping or return terms the site does not publish', () => {
+  it('never claims ratings, reviews or shipping terms the site does not have', () => {
     for (const { pkg, locale } of pages) {
       const json = JSON.stringify(packageProductSchema(pkg, locale))
-      expect(json).not.toMatch(/aggregateRating|"review"|shippingDetails|hasMerchantReturnPolicy/)
+      expect(json).not.toMatch(/aggregateRating|"review"|shippingDetails/)
     }
   })
 })

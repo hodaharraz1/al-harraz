@@ -8,9 +8,9 @@ import { PACKAGE_COVER_RATIOS, packageCoverPath } from '@/lib/package-covers'
  * Product structured data for a package that can actually be bought, or null
  * for one that can't (no announced price yet).
  *
- * Only facts shown on the page go in here. Ratings, reviews, shipping and
- * return terms are deliberately absent: Google lists them as recommended,
- * not required, and the site publishes none for these packages.
+ * Only facts shown on the page go in here. Ratings, reviews and shipping are
+ * deliberately absent: Google lists them as recommended, not required, and
+ * the site has none for these packages.
  */
 export function packageProductSchema(pkg: LegalPackage, locale: Locale, now: Date = new Date()) {
   const price = currentPriceEGP(pkg, now)
@@ -38,6 +38,14 @@ export function packageProductSchema(pkg: LegalPackage, locale: Locale, now: Dat
       ...(price !== pkg.priceEGP ? { priceValidUntil: LAUNCH_ENDS_AT } : {}),
       availability: 'https://schema.org/InStock',
       url: `${siteConfig.siteUrl}/${locale}/packages/${pkg.slug}`,
+      // `refundPolicy` in src/components/packages/copy.ts: no returns once the
+      // files are sent. Its remedy for defective files is a legal right on top
+      // of this, which the schema has no category for.
+      hasMerchantReturnPolicy: {
+        '@type': 'MerchantReturnPolicy',
+        applicableCountry: 'EG',
+        returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+      },
     },
   }
 }

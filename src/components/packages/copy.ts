@@ -46,6 +46,18 @@ export const packageCopy = {
       `ابعت صورة التحويل على واتساب لنفس الرقم ${PAYMENT_PHONE}.`,
       'الملفات توصلك على واتساب.',
     ],
+    coverAlt: (title: string) => `غلاف ${title}`,
+    refundTitle: 'سياسة الاسترداد',
+    // Terms follow Consumer Protection Law 181/2018, arts. 17, 21, 40 and 41.
+    // The schema in src/lib/package-schema.ts states the same policy — change
+    // both together.
+    refundPolicy: [
+      'قبل إرسال الملفات: يحق للعميل العدول عن الشراء واسترداد كامل المبلغ دون إبداء أسباب.',
+      'بعد إرسال الملفات: لا يجوز العدول عن الشراء ولا استرداد المبلغ لمجرد تغيير الرأي، لأن الباقة ملفات رقمية قابلة للنسخ يتعذر ردها بطبيعتها.',
+      'إذا وُجد بالملفات عيب أو جاءت غير مطابقة للوصف المعروض في هذه الصفحة: يحق للعميل خلال 30 يومًا من تاريخ الاستلام طلب استبدالها أو استرداد كامل المبلغ دون أي تكلفة.',
+      `تُقدَّم الطلبات عبر واتساب على الرقم ${PAYMENT_PHONE}، ويُرد المبلغ بذات طريقة الدفع خلال 7 أيام من تاريخ العدول أو من تاريخ رد الملفات المعيبة.`,
+      'لا تخل هذه السياسة بأي حق أفضل يقرره للمستهلك قانون حماية المستهلك رقم 181 لسنة 2018.',
+    ],
     soonSteps: 'الباقة لسه ما نزلتش. اضغط «بلّغني لما تنزل» وهنبعتلك أول ما تتاح.',
   },
   en: {
@@ -85,6 +97,15 @@ export const packageCopy = {
       `Transfer ${price} EGP by InstaPay or e-wallet to ${PAYMENT_PHONE}.`,
       `Send the transfer receipt on WhatsApp to the same number, ${PAYMENT_PHONE}.`,
       'The files reach you on WhatsApp.',
+    ],
+    coverAlt: (title: string) => `Cover of ${title}`,
+    refundTitle: 'Refund policy',
+    refundPolicy: [
+      'Before the files are sent: you may cancel the purchase and receive a full refund without giving a reason.',
+      'After the files are sent: the purchase cannot be cancelled or refunded for a change of mind, because the package consists of copyable digital files that by their nature cannot be returned.',
+      'If the files are defective or do not match the description on this page: you may ask for a replacement or a full refund, at no cost, within 30 days of receiving them.',
+      `Send requests on WhatsApp to ${PAYMENT_PHONE}. Refunds are made by the original payment method within 7 days of the cancellation or of the return of the defective files.`,
+      'Nothing in this policy limits any better right granted to consumers by Egyptian Consumer Protection Law No. 181 of 2018.',
     ],
     soonSteps: 'This package is not released yet. Tap "Notify me when it is out" and you will hear from us as soon as it is available.',
   },
