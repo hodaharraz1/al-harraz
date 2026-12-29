@@ -105,6 +105,49 @@ test.describe('SEO infrastructure', () => {
     expect(body).toContain('/en')
   })
 
+  test('sitemap.xml only dates the URLs that have a real date', async ({ request }) => {
+    const body = await (await request.get('/sitemap.xml')).text()
+    const entries = body.split('<url>').slice(1)
+    expect(entries.length).toBeGreaterThan(0)
+    for (const entry of entries.filter((e) => e.includes('<lastmod>'))) {
+      expect(entry).toMatch(/<loc>[^<]*\/insights\/[^<]+<\/loc>/)
+    }
+  })
+
+  test('every package page has a complete Product whose price matches the page and whose covers load', async ({ request }) => {
+    test.setTimeout(120_000)
+    const sitemap = await (await request.get('/sitemap.xml')).text()
+    const paths = [...sitemap.matchAll(/<loc>([^<]*\/packages\/[^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname)
+    expect(paths.length).toBeGreaterThan(0)
+    for (const path of paths) {
+      const html = await (await request.get(path)).text()
+      const products = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)]
+        .map((m) => JSON.parse(m[1]!))
+        .filter((schema) => schema['@type'] === 'Product')
+      expect(products, path).toHaveLength(1)
+      const [product] = products
+      expect(product.brand['@type'], path).toBe('Brand')
+      expect(product.offers.priceCurrency, path).toBe('EGP')
+      expect(new URL(product.offers.url).pathname).toBe(path)
+      expect(html, path).toContain(`>${product.offers.price.toLocaleString('en-US')}</span>`)
+      for (const image of product.image) {
+        const response = await request.get(new URL(image).pathname)
+        expect(response.status(), image).toBe(200)
+        expect(response.headers()['content-type'], image).toContain('image/')
+      }
+    }
+  })
+
+  test('a package page shows its cover and the refund policy it declares', async ({ page }) => {
+    for (const [locale, heading] of [['ar', 'سياسة الاسترداد'], ['en', 'Refund policy']]) {
+      await page.goto(`/${locale}/packages/corporate-governance`)
+      const cover = page.locator('aside img')
+      await expect(cover).toBeVisible()
+      await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+      await expect(page.getByRole('heading', { name: heading })).toBeVisible()
+    }
+  })
+
   test('the admin panel is not indexed', async ({ request }) => {
     const response = await request.get('/admin')
     expect(response.headers()['x-robots-tag']).toContain('noindex')

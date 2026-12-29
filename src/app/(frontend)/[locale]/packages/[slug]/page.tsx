@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import Image from 'next/image'
 import Link from 'next/link'
-import { isLocale, type Locale } from '@/lib/i18n'
+import { isLocale } from '@/lib/i18n'
 import { buildMetadata } from '@/lib/seo'
 import { breadcrumbSchema } from '@/lib/structured-data'
-import { siteConfig } from '@/lib/site-config'
+import { PACKAGE_COVER_SIZES, packageCoverPath } from '@/lib/package-covers'
+import { packageProductSchema } from '@/lib/package-schema'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { Section } from '@/components/ui/Section'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
@@ -17,7 +19,6 @@ import {
   currentPriceEGP,
   getPackage,
   whatsappOrderUrl,
-  type LegalPackage,
 } from '@/data/packages'
 import { formatPriceEGP, whatsappNotifyUrl } from '@/lib/packages-whatsapp'
 import { packageCopy } from '@/components/packages/copy'
@@ -38,28 +39,6 @@ function truncate(text: string, max: number) {
   const cut = text.slice(0, max)
   const lastSpace = cut.lastIndexOf(' ')
   return `${cut.slice(0, lastSpace > 0 ? lastSpace : max).trim()}…`
-}
-
-/** Product structured data for a package that can actually be bought. */
-function productSchema(pkg: LegalPackage, locale: Locale, url: string) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: pkg.title,
-    description: pkg.tagline,
-    category: pkg.sectorLabel,
-    brand: {
-      '@type': 'Organization',
-      name: locale === 'ar' ? siteConfig.legalNameAr : siteConfig.legalNameEn,
-    },
-    offers: {
-      '@type': 'Offer',
-      price: currentPriceEGP(pkg),
-      priceCurrency: 'EGP',
-      availability: 'https://schema.org/InStock',
-      url,
-    },
-  }
 }
 
 export async function generateMetadata({
@@ -98,6 +77,8 @@ export default async function PackageDetailPage({
   const basePrice = current !== pkg.priceEGP ? formatPriceEGP(pkg.priceEGP) : null
   const orderHref = available ? whatsappOrderUrl(pkg) : whatsappNotifyUrl(pkg)
 
+  const product = packageProductSchema(pkg, locale)
+
   const breadcrumbs = [
     { name: locale === 'ar' ? 'الرئيسية' : 'Home', url: `/${locale}` },
     { name: t.indexTitle, url: `/${locale}/packages` },
@@ -107,9 +88,7 @@ export default async function PackageDetailPage({
   return (
     <>
       <JsonLd data={breadcrumbSchema(breadcrumbs)} />
-      {available && pkg.priceEGP !== null ? (
-        <JsonLd data={productSchema(view, locale, `${siteConfig.siteUrl}/${locale}/packages/${pkg.slug}`)} />
-      ) : null}
+      {product ? <JsonLd data={product} /> : null}
 
       <Section tone="light" reveal={false}>
         <Breadcrumbs items={breadcrumbs} />
@@ -170,6 +149,20 @@ export default async function PackageDetailPage({
                 <p className="mt-3 text-sm leading-relaxed text-navy-900/80">{t.soonSteps}</p>
               )}
             </div>
+
+            {available ? (
+              <div id="refund-policy">
+                <h2 className="font-heading text-xl">{t.refundTitle}</h2>
+                <ul className="mt-4 space-y-2.5">
+                  {t.refundPolicy.map((item) => (
+                    <li key={item} className="flex gap-3 text-sm leading-relaxed text-navy-900/80">
+                      <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-600" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
 
           {/* On a phone the price/CTA card comes first, right under the
@@ -177,6 +170,14 @@ export default async function PackageDetailPage({
               inner pages. */}
           <aside className="order-first space-y-5 lg:order-none">
             <Card>
+              <Image
+                src={packageCoverPath(pkg.slug, locale, '4x3')}
+                alt={t.coverAlt(view.title)}
+                {...PACKAGE_COVER_SIZES['4x3']}
+                sizes="(min-width: 1024px) 320px, 100vw"
+                loading="eager"
+                className="mb-6 h-auto w-full rounded-lg border border-navy-900/10"
+              />
               {available && price && basePrice ? (
                 <p className="mb-2 text-xs font-semibold text-bronze-600">{t.launchLabel}</p>
               ) : null}

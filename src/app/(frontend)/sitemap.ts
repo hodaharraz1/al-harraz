@@ -29,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     payload.find({ collection: 'articles', where: { status: { equals: 'published' } }, limit: 1000, depth: 0 }),
   ])
 
-  const dynamicPaths = [
+  const dynamicPaths: string[] = [
     ...practiceAreas.docs.map((doc) => `/practice-areas/${doc['slug']}`),
     ...industries.docs.map((doc) => `/industries/${doc['slug']}`),
     ...lawyers.docs.map((doc) => `/team/${doc['slug']}`),
@@ -41,10 +41,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const allPaths = [...STATIC_PATHS, ...dynamicPaths]
 
+  // `lastmod` is only emitted where a true date exists: an article's own
+  // review/publish date, the same one its page shows and puts in its Article
+  // schema. Everything else has none — it used to be `new Date()`, i.e. "all
+  // 214 URLs changed just now" on every build, and Google only uses
+  // `lastmod` when it is consistently accurate. The CMS `updatedAt` is no
+  // substitute: the seed that runs on each deploy re-saves unchanged docs.
+  const lastModified = new Map<string, Date>(
+    articles.docs.flatMap((doc) => {
+      const date = doc['lastReviewedDate'] ?? doc['publishDate']
+      return date ? [[`/insights/${doc['slug']}`, new Date(date)] as const] : []
+    }),
+  )
+
   return allPaths.flatMap((path) =>
     locales.map((locale) => ({
       url: `${siteConfig.siteUrl}/${locale}${path}`,
-      lastModified: new Date(),
+      ...(lastModified.has(path) ? { lastModified: lastModified.get(path) } : {}),
       alternates: {
         languages: Object.fromEntries(locales.map((l) => [l, `${siteConfig.siteUrl}/${l}${path}`])),
       },
